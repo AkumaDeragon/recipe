@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Akuma 配方小舖 — Bakery Recipe Atelier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="recipe-bakery.css" />
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="site-nav">
+  <a class="nav-brand" href="#">
+    <div class="nav-logo">A</div>
+    <div>
+      <div class="nav-name">Akuma 配方小舖</div>
+      <div class="nav-sub">Bakery Recipe Atelier</div>
+    </div>
+  </a>
+  <div class="nav-right">
+    <span id="navCount" class="nav-count"></span>
+    <button id="adminBtn" class="admin-btn" type="button">
+      <span id="adminDot" class="admin-dot"></span>
+      <span id="adminLabel">管理員登入</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <img id="heroBgImg" class="hero-bg hidden" alt="" />
+  <div class="hero-bg-placeholder"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div>
+      <div class="hero-tag">飲品 · 咖啡 · 茶 · 甜點 · 越南咖啡</div>
+      <h2 class="hero-headline">收藏<em>每一杯</em><br>精品配方</h2>
+      <p class="hero-desc">從台灣手搖到越南 Phin 咖啡，把飲品整理成展示櫃。依冰熱、地區、奶類、咖啡因篩選，開管理權限可以新增、編輯、刪除配方。</p>
+    </div>
+    <div class="hero-card">
+      <div class="hero-card-label">Chef's Pick</div>
+      <div class="hero-card-name" id="heroPick">—</div>
+      <div class="hero-card-note">以深咖啡色、金色線條與精品麵包店質感整理的配方庫。</div>
+    </div>
+  </div>
+</section>
+
+<div id="imgHint" class="img-hint">
+  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+  Hero 圖片：在 &lt;img id="heroBgImg"&gt; 填入 src 並移除 hidden class。建議 1400×700px 以上，深色或暗調食物照片效果最好。
+</div>
+
+<!-- MAIN -->
+<main class="site-main">
+
+  <aside class="sidebar">
+
+    <div class="panel">
+      <div class="panel-label">Search</div>
+      <div class="search-wrap">
+        <svg class="search-ico" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+        <input id="searchInput" class="search-input" type="text" placeholder="搜尋名稱、材料…" />
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label">Category</div>
+      <div id="categoryList" class="btn-tags"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label">Region · 地區</div>
+      <div id="regionList" class="btn-tags"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label">Brand · 系列</div>
+      <div id="brandList" class="btn-tags"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label">Filter</div>
+      <div class="filter-row">
+        <div class="filter-name">冰熱</div>
+        <select id="tempFilter" class="filter-select">
+          <option>全部</option><option>冰的</option><option>溫的</option><option>熱的</option>
+        </select>
+      </div>
+      <div class="filter-row">
+        <div class="filter-name">奶類</div>
+        <select id="milkFilter" class="filter-select">
+          <option>全部</option><option>含奶</option><option>無奶</option>
+        </select>
+      </div>
+      <div class="filter-row">
+        <div class="filter-name">咖啡因</div>
+        <select id="caffeineFilter" class="filter-select">
+          <option>全部</option><option>有咖啡因</option><option>無咖啡因</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="adminPanel" class="panel admin-panel hidden">
+      <div class="panel-label">Admin</div>
+      <button id="addBtn" class="add-btn" type="button">＋ 新增配方</button>
+      <p class="admin-hint">變更即時同步所有瀏覽者（Supabase）。</p>
+    </div>
+
+  </aside>
+
+  <section class="content">
+    <div class="content-head">
+      <div>
+        <span class="eyebrow">Recipe Menu</span>
+        <h2 id="pageTitle" class="content-title">全部配方</h2>
+      </div>
+      <span id="recipeCount" class="count-badge">—</span>
+    </div>
+    <div id="activeFilters" class="active-filters"></div>
+    <div id="recipeGrid" class="recipe-grid">
+      <div class="loading-state"><div class="spinner"></div>載入配方中…</div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-brand">
+    <div class="footer-logo">A</div>
+    <div class="footer-name">Akuma 配方小舖</div>
+  </div>
+  <div class="footer-copy">&copy; <span id="footerYear"></span> <span>Akuma 蔡奕安</span>. All rights reserved.</div>
+</footer>
+
+<!-- PASSWORD MODAL -->
+<div id="pwOverlay" class="overlay">
+  <div class="modal modal-sm">
+    <button class="modal-close" data-close="pwOverlay">×</button>
+    <h3>管理員登入</h3>
+    <p class="modal-sub">輸入密碼以開啟編輯功能。</p>
+    <input id="pwInput" class="pw-input" type="password" placeholder="密碼" />
+    <div id="pwErr" class="err-msg"></div>
+    <button id="pwSubmit" class="btn-gold btn-full" type="button">確認登入</button>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div id="detailOverlay" class="overlay">
+  <div class="modal">
+    <button class="modal-close" data-close="detailOverlay">×</button>
+    <div id="detailImgWrap" class="detail-img-wrap hidden">
+      <img id="detailImg" class="detail-img" alt="" />
+      <div id="detailImgPh" class="detail-img-ph hidden"></div>
+    </div>
+    <div id="detailBrand" class="detail-brand"></div>
+    <div id="detailName"  class="detail-name"></div>
+    <div id="infoChips"   class="info-chips"></div>
+    <div class="recipe-block">
+      <div class="recipe-block-title">材料</div>
+      <ul id="detailIngredients"></ul>
+    </div>
+    <div class="recipe-block">
+      <div class="recipe-block-title">步驟</div>
+      <ol id="detailSteps"></ol>
+    </div>
+    <div class="recipe-block">
+      <div class="recipe-block-title">備註</div>
+      <p id="detailNote"></p>
+    </div>
+    <div id="adminActions" class="modal-actions hidden">
+      <button id="editBtn"   class="btn-ghost"  type="button">編輯</button>
+      <button id="deleteBtn" class="btn-danger" type="button">刪除</button>
+    </div>
+  </div>
+</div>
+
+<!-- FORM MODAL -->
+<div id="formOverlay" class="overlay">
+  <div class="modal">
+    <button class="modal-close" data-close="formOverlay">×</button>
+    <h3 id="formTitle">新增配方</h3>
+    <form id="recipeForm">
+      <input id="editId" type="hidden" />
+      <div class="form-grid">
+        <div class="field">
+          <label>名稱 *</label>
+          <input id="f-name" required placeholder="例：焦糖奶霜拿鐵" />
+        </div>
+        <div class="field">
+          <label>Emoji</label>
+          <input id="f-emoji" maxlength="4" placeholder="☕" />
+        </div>
+        <div class="field">
+          <label>分類</label>
+          <select id="f-category">
+            <option>咖啡</option><option>茶</option><option>飲料</option><option>甜點</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>地區</label>
+          <select id="f-region">
+            <option>台灣</option><option>越南</option><option>日式</option><option>歐式</option><option>其他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>品牌 / 系列 *</label>
+          <input id="f-brand" required placeholder="例：星巴克、自創" />
+        </div>
+        <div class="field">
+          <label>冰熱</label>
+          <select id="f-temp">
+            <option>冰的</option><option>溫的</option><option>熱的</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>奶類</label>
+          <select id="f-milk"><option>含奶</option><option>無奶</option></select>
+        </div>
+        <div class="field">
+          <label>咖啡因</label>
+          <select id="f-caffeine"><option>有咖啡因</option><option>無咖啡因</option></select>
+        </div>
+        <div class="field">
+          <label>甜度</label>
+          <input id="f-sweet" placeholder="例：微糖 / 半糖" />
+        </div>
+        <div class="field">
+          <label>冰量</label>
+          <input id="f-ice" placeholder="例：少冰 / 熱飲" />
+        </div>
+        <div class="field">
+          <label>製作時間</label>
+          <input id="f-time" placeholder="例：8 分鐘" />
+        </div>
+        <div class="field">
+          <label>圖片 URL（選填）</label>
+          <input id="f-image" type="url" placeholder="https://…" />
+        </div>
+        <div class="field field-full">
+          <label>材料（一行一個）*</label>
+          <textarea id="f-ingredients" required rows="5" placeholder="咖啡粉 25g&#10;煉乳 20g&#10;熱水 110ml"></textarea>
+        </div>
+        <div class="field field-full">
+          <label>步驟（一行一個）*</label>
+          <textarea id="f-steps" required rows="5" placeholder="預熱 Phin 濾器。&#10;加入咖啡粉。&#10;注水等待滴濾。"></textarea>
+        </div>
+        <div class="field field-full">
+          <label>備註</label>
+          <textarea id="f-note" rows="3" placeholder="口感、替代材料、比例調整…"></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" data-close="formOverlay">取消</button>
+        <button type="submit" class="btn-gold">儲存配方</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ══════════════════════════════════════
+     SUPABASE CONFIG
+  ══════════════════════════════════════ */
+  var SUPA_URL = 'https://ayxanxrrtwyryhulbvxu.supabase.co';
+  var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5eGFueHJydHd5cnlodWxidnh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1NzA2MjYsImV4cCI6MjA5NDE0NjYyNn0.Bw1sXYkGaZNj_IFE5BnXukmYVqrvCbLU-zs0L5M-fQw';
+  var TABLE   = 'recipes';
+
+  /* ══════════════════════════════════════
+     SUPABASE HELPERS
+  ══════════════════════════════════════ */
+  function supaHeaders() {
+    return { 'Content-Type': 'application/json', 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY };
+  }
+
+  function supaFetch(method, path, body) {
+    var headers = supaHeaders();
+    if (method === 'POST' || method === 'PATCH') {
+      headers['Prefer'] = 'return=representation';
+    }
+    return fetch(SUPA_URL + '/rest/v1/' + path, {
+      method: method,
+      headers: headers,
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function(r) {
+      if (!r.ok) return r.text().then(function(t){ throw new Error(t || r.status); });
+      var ct = r.headers.get('content-type') || '';
+      if (ct.indexOf('json') !== -1) return r.json();
+      return [];
+    });
+  }
+
+  function dbGetAll()     { return supaFetch('GET',    TABLE + '?order=created_at.asc'); }
+  function dbInsert(row)  { return supaFetch('POST',   TABLE, row); }
+  function dbUpdate(id,row){ return supaFetch('PATCH', TABLE + '?id=eq.' + encodeURIComponent(id), row); }
+  function dbDelete(id)   { return supaFetch('DELETE', TABLE + '?id=eq.' + encodeURIComponent(id)); }
+
+  /* ══════════════════════════════════════
+     DEFAULT SEED DATA (first-run only)
+  ══════════════════════════════════════ */
+  var SEED = [
+    { id:'r1', name:'焦糖奶霜拿鐵',   emoji:'☕', category:'咖啡', region:'日式', brand:'星巴克',    temp:'熱的', milk:'含奶', caffeine:'有咖啡因', sweet:'正常甜', ice:'熱飲',   time:'6 分鐘',  image:'', ingredients:['濃縮咖啡 1 shot','牛奶 220ml','焦糖醬 15ml','奶霜 40ml','海鹽少許'], steps:['杯底加入焦糖醬。','倒入牛奶攪拌均勻。','加入濃縮咖啡。','上層鋪奶霜再灑海鹽。'], note:'奶霜打厚一點，喝起來更像甜點。' },
+    { id:'r2', name:'蜂蜜檸檬綠',     emoji:'🍋', category:'茶',   region:'台灣', brand:'清心',      temp:'冰的', milk:'無奶', caffeine:'有咖啡因', sweet:'微糖',   ice:'少冰',   time:'4 分鐘',  image:'', ingredients:['綠茶 300ml','蜂蜜 20ml','檸檬汁 20ml','檸檬片 2 片','冰塊適量'], steps:['泡好綠茶放涼。','加入蜂蜜攪拌。','加入檸檬汁與冰塊。','檸檬片裝飾。'], note:'檸檬汁不要加進太熱的茶，香氣比較乾淨。' },
+    { id:'r3', name:'草莓奶蓋氣泡飲', emoji:'🍓', category:'飲料', region:'台灣', brand:'自創飲料',  temp:'冰的', milk:'含奶', caffeine:'無咖啡因', sweet:'半糖',   ice:'正常冰', time:'5 分鐘',  image:'', ingredients:['草莓果醬 25ml','氣泡水 250ml','冰塊半杯','奶蓋 50ml','草莓 2 顆'], steps:['杯底加草莓果醬。','加冰塊。','沿杯壁倒氣泡水。','鋪奶蓋放草莓裝飾。'], note:'沿著杯壁倒氣泡水，分層比較漂亮。' },
+    { id:'r4', name:'抹茶布丁杯',     emoji:'🍮', category:'甜點', region:'日式', brand:'自創甜點',  temp:'冰的', milk:'含奶', caffeine:'有咖啡因', sweet:'正常甜', ice:'冷藏',   time:'20 分鐘+冷藏',image:'', ingredients:['牛奶 300ml','抹茶粉 8g','砂糖 25g','吉利丁片 2 片','鮮奶油 60ml'], steps:['吉利丁泡冰水。','牛奶加熱加砂糖與抹茶粉。','熄火加吉利丁攪拌。','倒入杯中冷藏至凝固。'], note:'抹茶粉先用熱水化開，不易結塊。' },
+    { id:'r5', name:'黑糖珍珠鮮奶',   emoji:'🧋', category:'飲料', region:'台灣', brand:'自創飲料',  temp:'冰的', milk:'含奶', caffeine:'無咖啡因', sweet:'黑糖甜', ice:'少冰',   time:'10 分鐘', image:'', ingredients:['珍珠 80g','黑糖 25g','鮮奶 280ml','冰塊適量'], steps:['珍珠煮熟瀝乾。','加黑糖拌煮到濃稠。','杯壁掛上黑糖珍珠。','加冰塊與鮮奶。'], note:'珍珠趁熱拌黑糖，味道比較進去。' },
+    { id:'r6', name:'可可燕麥拿鐵',   emoji:'🍫', category:'咖啡', region:'歐式', brand:'自創咖啡',  temp:'熱的', milk:'含奶', caffeine:'有咖啡因', sweet:'微糖',   ice:'熱飲',   time:'7 分鐘',  image:'', ingredients:['濃縮咖啡 1 shot','燕麥奶 240ml','可可粉 8g','楓糖 10ml','肉桂粉少許'], steps:['可可粉用少量熱燕麥奶化開。','加楓糖攪拌。','倒入剩餘燕麥奶。','最後加濃縮咖啡。'], note:'肉桂粉少量，會有麵包店甜香。' },
+    { id:'r7', name:'溫蜂蜜桂花茶',   emoji:'🍯', category:'茶',   region:'台灣', brand:'自創茶飲',  temp:'溫的', milk:'無奶', caffeine:'無咖啡因', sweet:'微甜',   ice:'溫飲',   time:'5 分鐘',  image:'', ingredients:['桂花茶 300ml','蜂蜜 15ml','檸檬皮少許'], steps:['桂花茶泡好後放溫熱。','加蜂蜜攪拌。','加少許檸檬皮增加香氣。'], note:'不要在太燙時加蜂蜜，比較順口。' },
+    /* 越南咖啡系列 */
+    { id:'vn1', name:'Cà Phê Sữa Đá', emoji:'🇻🇳', category:'咖啡', region:'越南', brand:'越南咖啡', temp:'冰的', milk:'含奶', caffeine:'有咖啡因', sweet:'煉乳甜', ice:'正常冰', time:'8 分鐘', image:'', ingredients:['越南深焙 Robusta 咖啡粉 25g（中粗研磨）','煉乳（Sữa Ông Thọ）20g','熱水 110ml（約 95°C）','冰塊適量','Phin 滴濾器 1 個'], steps:['用熱水沖洗 Phin 濾器，預熱並去除雜味後瀝乾。','杯底倒入煉乳 20g。','Phin 放在杯口，加入咖啡粉並輕壓平，蓋上濾壓片。','倒入 25ml 熱水悶蒸（bloom）30 秒。','再加入剩餘 85ml 熱水，蓋上蓋子，等待 4–5 分鐘慢速滴濾。','移除 Phin，攪拌均勻。','倒入裝滿冰塊的大杯即完成。'], note:'Robusta 豆咖啡因約是 Arabica 兩倍，風味濃烈帶可可苦香。推薦品牌：Trung Nguyên、Café Du Monde。' },
+    { id:'vn2', name:'Cà Phê Trứng',   emoji:'🥚', category:'咖啡', region:'越南', brand:'越南咖啡', temp:'熱的', milk:'含奶', caffeine:'有咖啡因', sweet:'濃郁甜', ice:'熱飲',   time:'12 分鐘', image:'', ingredients:['Phin 滴濾越南咖啡 120ml（保溫備用）','新鮮蛋黃 2 個','煉乳 30–45ml','白砂糖 5g（可選）','香草精少許（可選）','可可粉少許（裝飾）'], steps:['Phin 滴濾出咖啡 120ml，置熱水碗中保溫。','將蛋黃、煉乳、砂糖放入深碗。','電動打蛋器高速打發 3–5 分鐘，至淡黃色奶油狀，體積膨脹一倍。','熱咖啡倒入耐熱玻璃杯。','輕柔將蛋霜鋪在咖啡液面上，厚度約 2–3cm。','表面篩可可粉裝飾。','飲用時用湯匙舀著喝，讓蛋霜與咖啡交融。'], note:'源自 1940 年代河內 Giang Café。蛋霜需充分打發才沒有腥味，請使用新鮮冷藏蛋黃。' },
+    { id:'vn3', name:'Cà Phê Đen Đá',  emoji:'⚫', category:'咖啡', region:'越南', brand:'越南咖啡', temp:'冰的', milk:'無奶', caffeine:'有咖啡因', sweet:'無糖或微甜', ice:'正常冰', time:'7 分鐘', image:'', ingredients:['越南深焙 Robusta 咖啡粉 25g','熱水 110ml（約 95°C）','Phin 滴濾器 1 個','冰塊適量','砂糖少許（可選）'], steps:['Phin 濾器用熱水預熱後瀝乾。','加入咖啡粉，用濾壓片輕壓。','倒入 25ml 熱水悶蒸 30 秒。','加入剩餘熱水，蓋蓋等待 4–5 分鐘。','可加少許砂糖攪拌。','倒入裝冰塊的杯中即完成。'], note:'越南黑冰咖啡，不加奶類，完整感受 Robusta 的厚重焦苦。在越南街頭通常搭配一杯冰水一起喝。' },
+    { id:'vn4', name:'Cà Phê Cốt Dừa', emoji:'🥥', category:'咖啡', region:'越南', brand:'越南咖啡', temp:'冰的', milk:'含奶', caffeine:'有咖啡因', sweet:'椰奶甜', ice:'多冰', time:'10 分鐘', image:'', ingredients:['越南咖啡（Phin 滴濾）60ml','椰漿 80ml','鮮奶 60ml','煉乳 15ml','冰塊大量','椰絲少許（裝飾，可選）'], steps:['Phin 滴濾出咖啡 60ml，放涼備用。','將椰漿、鮮奶、煉乳混合攪拌均勻。','大杯中裝滿冰塊。','先倒入椰奶混合液。','緩緩沿杯壁倒入咖啡，製造分層效果。','表面撒椰絲裝飾（可選）。'], note:'近年越南流行新派咖啡，Hội An 和胡志明市最常見。椰漿甜香與 Robusta 苦澀完美平衡，適合夏天飲用。' }
+  ];
+
+  /* ══════════════════════════════════════
+     STATE
+  ══════════════════════════════════════ */
+  var recipes     = [];
+  var isAdmin     = false;
+  var curCategory = '全部';
+  var curRegion   = '全部';
+  var curBrand    = '全部';
+  var curId       = '';
+
+  var REGIONS = ['全部','台灣','越南','日式','歐式','其他'];
+  var FLAGS   = {'台灣':'🇹🇼','越南':'🇻🇳','日式':'🇯🇵','歐式':'🇪🇺','其他':'🌏'};
+  var CATS    = ['全部','咖啡','茶','飲料','甜點'];
+
+  /* ══════════════════════════════════════
+     UTILS
+  ══════════════════════════════════════ */
+  function $(id){ return document.getElementById(id); }
+
+  function esc(s){
+    return String(s==null?'':s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function makeId(){ return 'r'+Date.now()+Math.floor(Math.random()*99999); }
+
+  function showToast(msg){
+    var t=$('toast'); t.textContent=msg; t.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t=setTimeout(function(){ t.classList.remove('show'); },1900);
+  }
+
+  function openOverlay(id){
+    var el=$(id); el.classList.remove('hidden');
+    requestAnimationFrame(function(){ el.classList.add('visible'); });
+  }
+
+  function closeOverlay(id){
+    var el=$(id); el.classList.remove('visible');
+    setTimeout(function(){ el.classList.add('hidden'); },240);
+  }
+
+  /* ══════════════════════════════════════
+     SEED CHECK — insert defaults if empty
+  ══════════════════════════════════════ */
+  function seedIfEmpty(){
+    if(recipes.length>0) return Promise.resolve();
+    var promises = SEED.map(function(r){ return dbInsert(r).catch(function(){}); });
+    return Promise.all(promises).then(function(){
+      recipes = SEED.slice();
+    });
+  }
+
+  /* ══════════════════════════════════════
+     FILTERS
+  ══════════════════════════════════════ */
+  function getFiltered(){
+    var kw  = $('searchInput').value.trim().toLowerCase();
+    var tmp = $('tempFilter').value;
+    var mlk = $('milkFilter').value;
+    var caf = $('caffeineFilter').value;
+    return recipes.filter(function(r){
+      if(curCategory!=='全部' && r.category!==curCategory) return false;
+      if(curRegion  !=='全部' && r.region  !==curRegion)   return false;
+      if(curBrand   !=='全部' && r.brand   !==curBrand)    return false;
+      if(tmp!=='全部' && r.temp!==tmp)        return false;
+      if(mlk!=='全部' && r.milk!==mlk)        return false;
+      if(caf!=='全部' && r.caffeine!==caf)    return false;
+      if(kw){
+        var hay=[r.name,r.brand,r.region,r.note,r.category,
+                 (r.ingredients||[]).join(' '),(r.steps||[]).join(' ')].join(' ').toLowerCase();
+        if(hay.indexOf(kw)===-1) return false;
+      }
+      return true;
+    });
+  }
+
+  function unique(arr){ var o=[]; arr.forEach(function(x){ if(o.indexOf(x)===-1) o.push(x); }); return o; }
+
+  /* ══════════════════════════════════════
+     RENDER
+  ══════════════════════════════════════ */
+  function renderSidebar(){
+    var cHtml='';
+    CATS.forEach(function(c){
+      cHtml+='<button type="button" class="tag-btn'+(c===curCategory?' active':'')+'" data-category="'+esc(c)+'">'+esc(c)+'</button>';
+    });
+    $('categoryList').innerHTML=cHtml;
+
+    var rHtml='';
+    REGIONS.forEach(function(r){
+      var f=FLAGS[r]||'';
+      rHtml+='<button type="button" class="region-btn'+(r===curRegion?' active':'')+'" data-region="'+esc(r)+'">'+(f?'<span>'+f+'</span>':'')+esc(r)+'</button>';
+    });
+    $('regionList').innerHTML=rHtml;
+
+    var src=curCategory==='全部'?recipes:recipes.filter(function(r){ return r.category===curCategory; });
+    var brands=['全部'].concat(unique(src.map(function(r){ return r.brand; })));
+    if(brands.indexOf(curBrand)===-1) curBrand='全部';
+
+    var bHtml='';
+    brands.forEach(function(b){
+      bHtml+='<button type="button" class="tag-btn'+(b===curBrand?' active':'')+'" data-brand="'+esc(b)+'">'+esc(b)+'</button>';
+    });
+    $('brandList').innerHTML=bHtml;
+  }
+
+  function renderContent(){
+    var filtered=getFiltered();
+    var title='全部配方';
+    if(curCategory!=='全部'&&curRegion!=='全部') title=curCategory+' · '+curRegion;
+    else if(curCategory!=='全部') title=curCategory;
+    else if(curRegion!=='全部')   title=curRegion;
+    $('pageTitle').textContent=title;
+    $('recipeCount').textContent=filtered.length+' 個';
+
+    var chips=[];
+    if(curCategory!=='全部') chips.push(curCategory);
+    if(curRegion  !=='全部') chips.push((FLAGS[curRegion]||'')+' '+curRegion);
+    if(curBrand   !=='全部') chips.push(curBrand);
+    if($('tempFilter').value!=='全部') chips.push($('tempFilter').value);
+    if($('milkFilter').value!=='全部') chips.push($('milkFilter').value);
+    if($('caffeineFilter').value!=='全部') chips.push($('caffeineFilter').value);
+    $('activeFilters').innerHTML=chips.map(function(c){ return '<span class="filter-chip">'+esc(c.trim())+'</span>'; }).join('');
+
+    var nc=$('navCount'); nc.textContent=filtered.length+' 個配方'; nc.style.display='block';
+
+    if(filtered.length===0){
+      $('recipeGrid').innerHTML='<div class="empty-state"><div class="empty-state-icon">🥖</div><h4>沒有符合的配方</h4><p>換個 Filter 或搜尋其他關鍵字。</p></div>';
+      return;
+    }
+
+    var html='';
+    filtered.forEach(function(r){
+      var flag=FLAGS[r.region]||'';
+      var imgArea=r.image
+        ? '<div class="card-img-wrap"><img class="card-img" src="'+esc(r.image)+'" alt="'+esc(r.name)+'" loading="lazy" onerror="this.parentNode.innerHTML=\'<div class=card-img-placeholder>'+esc(r.emoji)+'<\\/div>\'" />'+(r.region?'<div class="card-region-badge">'+flag+' '+esc(r.region)+'</div>':'')+'</div>'
+        : '<div class="card-img-wrap"><div class="card-img-placeholder">'+esc(r.emoji)+'</div>'+(r.region?'<div class="card-region-badge">'+flag+' '+esc(r.region)+'</div>':'')+'</div>';
+
+      html+='<article class="recipe-card" data-id="'+esc(r.id)+'">'+imgArea+'<div class="card-body"><div class="card-brand">'+esc(r.brand)+'</div><div class="card-name">'+esc(r.name)+'</div><div class="chips"><span class="chip">'+esc(r.category)+'</span><span class="chip">'+esc(r.temp)+'</span><span class="chip">'+esc(r.milk)+'</span><span class="chip">'+esc(r.caffeine)+'</span></div><p class="card-note">'+esc(r.note||'點進去查看完整材料與製作步驟。')+'</p><button class="card-btn" type="button">查看配方</button></div></article>';
+    });
+    $('recipeGrid').innerHTML=html;
+  }
+
+  function render(){ renderSidebar(); renderContent(); }
+
+  /* ══════════════════════════════════════
+     DETAIL
+  ══════════════════════════════════════ */
+  function openDetail(id){
+    var r=recipes.find(function(x){ return x.id===id; });
+    if(!r) return;
+    curId=id;
+
+    var wrap=$('detailImgWrap'), img=$('detailImg'), ph=$('detailImgPh');
+    wrap.classList.remove('hidden');
+    if(r.image){ img.src=r.image; img.classList.remove('hidden'); ph.classList.add('hidden'); }
+    else        { img.classList.add('hidden'); ph.textContent=r.emoji; ph.classList.remove('hidden'); }
+
+    var flag=FLAGS[r.region]||'';
+    $('detailBrand').textContent=r.brand+(r.region?'  ·  '+flag+' '+r.region:'');
+    $('detailName').textContent=r.name;
+
+    var meta=[r.category,r.temp,r.milk,r.caffeine,r.sweet,r.ice,r.time].filter(Boolean);
+    $('infoChips').innerHTML=meta.map(function(m){ return '<span class="info-chip">'+esc(m)+'</span>'; }).join('');
+    $('detailIngredients').innerHTML=(r.ingredients||[]).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('');
+    $('detailSteps').innerHTML=(r.steps||[]).map(function(x,i){ return '<li><span class="step-num">'+(i+1)+'</span><span class="step-text">'+esc(x)+'</span></li>'; }).join('');
+    $('detailNote').textContent=r.note||'無備註。';
+
+    isAdmin?$('adminActions').classList.remove('hidden'):$('adminActions').classList.add('hidden');
+    openOverlay('detailOverlay');
+  }
+
+  /* ══════════════════════════════════════
+     FORM
+  ══════════════════════════════════════ */
+  function openForm(r){
+    $('formTitle').textContent=r?'編輯配方':'新增配方';
+    $('editId').value        =r?r.id:'';
+    $('f-name').value        =r?r.name:'';
+    $('f-emoji').value       =r?r.emoji:'☕';
+    $('f-category').value    =r?r.category:'咖啡';
+    $('f-region').value      =r?r.region:'台灣';
+    $('f-brand').value       =r?r.brand:'';
+    $('f-temp').value        =r?r.temp:'冰的';
+    $('f-milk').value        =r?r.milk:'含奶';
+    $('f-caffeine').value    =r?r.caffeine:'有咖啡因';
+    $('f-sweet').value       =r?(r.sweet||''):'';
+    $('f-ice').value         =r?(r.ice||''):'';
+    $('f-time').value        =r?(r.time||''):'';
+    $('f-image').value       =r?(r.image||''):'';
+    $('f-ingredients').value =r?(r.ingredients||[]).join('\n'):'';
+    $('f-steps').value       =r?(r.steps||[]).join('\n'):'';
+    $('f-note').value        =r?(r.note||''):'';
+    openOverlay('formOverlay');
+  }
+
+  /* ══════════════════════════════════════
+     EVENTS
+  ══════════════════════════════════════ */
+  function bindEvents(){
+
+    /* Admin toggle */
+    $('adminBtn').onclick=function(){
+      if(isAdmin){
+        isAdmin=false;
+        $('adminBtn').classList.remove('is-open');
+        $('adminLabel').textContent='管理員登入';
+        $('adminPanel').classList.add('hidden');
+        $('adminActions').classList.add('hidden');
+        $('imgHint').style.display='none';
+        showToast('已登出管理員');
+      } else {
+        $('pwInput').value=''; $('pwErr').textContent='';
+        openOverlay('pwOverlay');
+        setTimeout(function(){ $('pwInput').focus(); },80);
+      }
+    };
+
+    /* Password */
+    function tryLogin(){
+      if($('pwInput').value.trim().toLowerCase()!=='akuma'){
+        $('pwErr').textContent='密碼錯誤，請再試一次'; return;
+      }
+      isAdmin=true;
+      $('adminBtn').classList.add('is-open');
+      $('adminLabel').textContent='登出管理員';
+      $('adminPanel').classList.remove('hidden');
+      $('imgHint').style.display='flex';
+      closeOverlay('pwOverlay');
+      showToast('✓ 管理員模式已開啟');
+    }
+    $('pwSubmit').onclick=tryLogin;
+    $('pwInput').onkeydown=function(e){ if(e.key==='Enter') tryLogin(); };
+
+    /* Add */
+    $('addBtn').onclick=function(){ openForm(null); };
+
+    /* Category */
+    $('categoryList').onclick=function(e){
+      var b=e.target.closest('[data-category]'); if(!b) return;
+      curCategory=b.dataset.category; curBrand='全部'; render();
+    };
+
+    /* Region */
+    $('regionList').onclick=function(e){
+      var b=e.target.closest('[data-region]'); if(!b) return;
+      curRegion=b.dataset.region; render();
+    };
+
+    /* Brand */
+    $('brandList').onclick=function(e){
+      var b=e.target.closest('[data-brand]'); if(!b) return;
+      curBrand=b.dataset.brand; render();
+    };
+
+    /* Selects & search */
+    $('searchInput').oninput=renderContent;
+    $('tempFilter').onchange=renderContent;
+    $('milkFilter').onchange=renderContent;
+    $('caffeineFilter').onchange=renderContent;
+
+    /* Card click */
+    $('recipeGrid').onclick=function(e){
+      var card=e.target.closest('.recipe-card'); if(!card) return;
+      openDetail(card.dataset.id);
+    };
+
+    /* Edit */
+    $('editBtn').onclick=function(){
+      var r=recipes.find(function(x){ return x.id===curId; }); if(!r) return;
+      closeOverlay('detailOverlay');
+      setTimeout(function(){ openForm(r); },260);
+    };
+
+    /* Delete */
+    $('deleteBtn').onclick=function(){
+      var r=recipes.find(function(x){ return x.id===curId; });
+      if(!r||!confirm('確定要刪除「'+r.name+'」嗎？')) return;
+      showToast('刪除中…');
+      dbDelete(curId).then(function(){
+        recipes=recipes.filter(function(x){ return x.id!==curId; });
+        closeOverlay('detailOverlay');
+        render();
+        showToast('✓ 已刪除');
+      }).catch(function(e){ showToast('錯誤：'+e.message); });
+    };
+
+    /* Form submit */
+    $('recipeForm').onsubmit=function(e){
+      e.preventDefault();
+      var id=$('editId').value;
+      var data={
+        id:        id||makeId(),
+        name:      $('f-name').value.trim(),
+        emoji:     $('f-emoji').value.trim()||'☕',
+        category:  $('f-category').value,
+        region:    $('f-region').value,
+        brand:     $('f-brand').value.trim(),
+        temp:      $('f-temp').value,
+        milk:      $('f-milk').value,
+        caffeine:  $('f-caffeine').value,
+        sweet:     $('f-sweet').value.trim(),
+        ice:       $('f-ice').value.trim(),
+        time:      $('f-time').value.trim(),
+        image:     $('f-image').value.trim(),
+        ingredients: $('f-ingredients').value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean),
+        steps:       $('f-steps').value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean),
+        note:        $('f-note').value.trim()
+      };
+
+      showToast('儲存中…');
+      var op = id ? dbUpdate(id, data) : dbInsert(data);
+      op.then(function(){
+        if(id){
+          recipes=recipes.map(function(r){ return r.id===id?data:r; });
+          showToast('✓ 配方已更新');
+        } else {
+          recipes.push(data);
+          showToast('✓ 已新增配方');
+        }
+        closeOverlay('formOverlay');
+        render();
+      }).catch(function(e){ showToast('錯誤：'+e.message); });
+    };
+
+    /* Close buttons */
+    document.querySelectorAll('[data-close]').forEach(function(el){
+      el.onclick=function(){ closeOverlay(el.dataset.close); };
+    });
+    ['pwOverlay','detailOverlay','formOverlay'].forEach(function(id){
+      $(id).onclick=function(e){ if(e.target===this) closeOverlay(id); };
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){
+        closeOverlay('pwOverlay'); closeOverlay('detailOverlay'); closeOverlay('formOverlay');
+      }
+    });
+  }
+
+  /* ══════════════════════════════════════
+     INIT
+  ══════════════════════════════════════ */
+  function init(){
+    $('footerYear').textContent=new Date().getFullYear();
+    bindEvents();
+
+    dbGetAll().then(function(rows){
+      recipes=rows||[];
+      return seedIfEmpty();
+    }).catch(function(){
+      recipes=[];
+    }).then(function(){
+      render();
+      if(recipes.length){
+        $('heroPick').textContent=recipes[Math.floor(Math.random()*recipes.length)].name;
+      }
+    });
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
